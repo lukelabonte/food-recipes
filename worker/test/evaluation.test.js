@@ -228,6 +228,13 @@ test('missing evidence is nonblocking, bogus text quotes fail, and attachment ex
     const wrongQuote = syntheticRecipe(cases[0]);
     wrongQuote.evidence[0].sources[0].quote = 'This quote does not occur in the source.';
     assert.equal(checkById(scoreRecipe(cases[0], wrongQuote), 'evidence.1.source.1.literal').status, 'fail');
+    const noExcerpt = syntheticRecipe(cases[0]);
+    noExcerpt.evidence[0].sources = [];
+    const noExcerptResult = scoreRecipe(cases[0], noExcerpt);
+    assert.equal(noExcerptResult.passed, true);
+    assert.equal(checkById(noExcerptResult, 'evidence.1.sources').status, 'warn');
+    noExcerpt.evidence[0].sources = 'not a list';
+    assert.equal(checkById(scoreRecipe(cases[0], noExcerpt), 'evidence.1.sources').status, 'fail');
     const attachment = syntheticRecipe(cases[5]);
     assert.equal(checkById(scoreRecipe(cases[5], attachment), 'evidence.1.source.1.model-reported').status, 'pass');
     attachment.evidence[0].sources[0].verified = true;

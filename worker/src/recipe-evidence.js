@@ -14,13 +14,13 @@ function fieldsFor(recipe) {
     ]);
 }
 
-function invalid(message) {
-    throw new Error(`Invalid extracted recipe: evidence ${message}`);
+function invalid(message, field) {
+    throw new Error(`Invalid extracted recipe: evidence${field ? ` for ${field}` : ''} ${message}`);
 }
 
-function shape(value, keys) {
+function shape(value, keys, field) {
     if (!value || typeof value !== 'object' || Array.isArray(value) ||
-        Object.keys(value).some(key => !keys.includes(key))) invalid('has an unsupported shape');
+        Object.keys(value).some(key => !keys.includes(key))) invalid('has an unsupported shape', field);
 }
 
 export function validateEvidence(recipe) {
@@ -30,14 +30,18 @@ export function validateEvidence(recipe) {
     const covered = new Set();
     recipe.evidence.forEach(entry => {
         shape(entry, ['field', 'status', 'sources', 'note']);
-        if (!fields.has(entry.field) || covered.has(entry.field)) invalid('must reference a unique existing recipe field');
-        covered.add(entry.field);
-        if (!STATUSES.has(entry.status)) invalid('has an unsupported status');
-        if (typeof entry.note !== 'string' || !entry.note.trim()) invalid('needs an explanation');
-        if (!Array.isArray(entry.sources) || (!entry.sources.length && entry.status !== 'unknown')) invalid('needs source excerpts');
+        // Only echo a field that names a real recipe field; anything else is unchecked model output.
+        const field = fields.has(entry.field) ? entry.field : undefined;
+        if (!field || covered.has(field)) invalid('must reference a unique existing recipe field', field);
+        covered.add(field);
+        if (!STATUSES.has(entry.status)) invalid('has an unsupported status', field);
+        if (typeof entry.note !== 'string' || !entry.note.trim()) invalid('needs an explanation', field);
+        // A missing excerpt is a review flag, not a reason to reject the upload.
+        if (entry.sources == null) entry.sources = [];
+        if (!Array.isArray(entry.sources)) invalid('sources must be an array', field);
         entry.sources.forEach(source => {
-            shape(source, ['source', 'quote']);
-            if (!SOURCES.has(source.source) || typeof source.quote !== 'string' || !source.quote.trim()) invalid('needs a source kind and nonempty quote');
+            shape(source, ['source', 'quote'], field);
+            if (!SOURCES.has(source.source) || typeof source.quote !== 'string' || !source.quote.trim()) invalid('needs a source kind and nonempty quote', field);
         });
     });
 }
@@ -57,6 +61,7 @@ export function buildExtractionReview(recipe, input = {}) {
             (ingredientGrams && recipe.ingredients[Number(ingredientGrams[1])].grams == null);
         if (absent && entry.status !== 'unknown') issues.push(`${field}: value is missing but evidence labels it ${entry.status}; confirm the classification.`);
         if (entry.status !== 'stated') issues.push(`${field}: ${entry.status}. ${entry.note}`);
+        if (entry.status !== 'unknown' && !entry.sources.length) issues.push(`${field}: ${entry.status} with no source excerpt.`);
         const sources = entry.sources.map(source => {
             let check;
             if (source.source === 'attachment') check = input.imageBase64 ? 'model-reported' : 'unavailable';
