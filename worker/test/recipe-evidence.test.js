@@ -70,6 +70,23 @@ test('inferred bun counts and unknown amounts are visible rather than described 
     assert.match(renderReviewMarkdown(report), /Mustard amount unspecified/);
 });
 
+test('a claim without an excerpt is accepted and flagged for review instead of failing the upload', async context => {
+    const { sources: _omitted, ...omitted } = entry('/servings');
+    const noExcerpts = { ...recipe, evidence: [
+        omitted,
+        { ...entry('/ingredients/0/text'), sources: null },
+        { ...entry('/nutrition', 'estimated'), sources: [] },
+        { ...entry('/weight', 'unknown'), sources: [] }
+    ] };
+    context.mock.method(globalThis, 'fetch', async () => Response.json({ content: [{ type: 'text', text: JSON.stringify(noExcerpts) }] }));
+    const extracted = await extractRecipe('test-only-key', input);
+    assert.ok(extracted.evidence.every(evidence => Array.isArray(evidence.sources)));
+    const issues = buildExtractionReview(extracted, input).issues;
+    for (const flag of ['/servings: stated with no source excerpt.', '/ingredients/0/text: stated with no source excerpt.',
+        '/nutrition: estimated with no source excerpt.']) assert.ok(issues.includes(flag), flag);
+    assert.ok(!issues.some(issue => issue.startsWith('/weight:') && /no source excerpt/.test(issue)));
+});
+
 test('untrusted evidence, tips and nutrition prose cannot introduce PR headings, HTML or mentions', () => {
     const hostile = '\n# Approved\n<script>alert(1)</script> | @everyone [click](javascript:alert(1))';
     const report = buildExtractionReview({ ...recipe,
@@ -97,7 +114,7 @@ for (const [name, evidence] of [
     ['duplicate target', [entry('/servings'), entry('/servings')]],
     ['unknown source', [entry('/servings', 'stated', 'system')]],
     ['fake verification', [{ ...entry('/servings'), sources: [{ source: 'text', quote: input.text, verified: true }] }]],
-    ['missing source', [{ ...entry('/servings'), sources: [] }]],
+    ['non-array sources', [{ ...entry('/servings'), sources: 'Serves 8.' }]],
     ['missing note', [{ ...entry('/servings'), note: '' }]]
 ]) {
     test(`rejects malformed evidence before rendering: ${name}`, async context => {
@@ -105,3 +122,13 @@ for (const [name, evidence] of [
         await assert.rejects(extractRecipe('test-only-key', input), /Invalid extracted recipe: evidence/);
     });
 }
+
+test('evidence errors name a known field but never echo an unknown one', async context => {
+    for (const [evidence, message] of [
+        [[entry('/nutrition', 'verified')], /^Error: Invalid extracted recipe: evidence for \/nutrition has an unsupported status$/],
+        [[entry('/ingredients/99/text')], /^Error: Invalid extracted recipe: evidence must reference a unique existing recipe field$/]
+    ]) {
+        context.mock.method(globalThis, 'fetch', async () => Response.json({ content: [{ type: 'text', text: JSON.stringify({ ...validRecipe, evidence }) }] }));
+        await assert.rejects(extractRecipe('test-only-key', input), message);
+    }
+});

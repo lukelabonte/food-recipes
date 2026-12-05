@@ -91,7 +91,8 @@ test('valid uncertain data reaches only mocked GitHub with normalized, escaped H
         evidence: [
             { field: '/ingredients/2/text', status: 'inferred', sources: [{ source: 'text', quote: 'Makes 8 sandwiches, one bun each.' }], note: 'One bun for each of the eight sandwiches.' },
             { field: '/ingredients/4/text', status: 'unknown', sources: [], note: 'Mustard amount unspecified.' },
-            { field: '/nutrition', status: 'estimated', sources: [{ source: 'attachment', quote: 'Synthetic nutrition basis.' }], note: 'Estimate, not a measured value.' }
+            { field: '/nutrition', status: 'estimated', sources: [{ source: 'attachment', quote: 'Synthetic nutrition basis.' }], note: 'Estimate, not a measured value.' },
+            { field: '/weight', status: 'estimated', note: 'Estimated from ingredient weights.' }
         ] };
     const githubRequests = [];
     let extractionCount = 0;
@@ -137,6 +138,7 @@ test('valid uncertain data reaches only mocked GitHub with normalized, escaped H
     assert.match(review, /literal-match/);
     assert.match(review, /attachment excerpt is model-reported/);
     assert.match(review, /Mustard amount unspecified/);
+    assert.match(review, /\/weight: estimated with no source excerpt\./);
     assert.match(review, /Source evidence is missing/);
     assert.match(review, /One bun for each of the eight sandwiches/);
     assert.match(review, /Estimated from ingredients/);

@@ -108,7 +108,8 @@ export function scoreRecipe(fixture, recipe) {
             check(`${prefix}.status`, statuses.has(entry?.status), 'Evidence status uses the declared vocabulary.');
             check(`${prefix}.note`, typeof entry?.note === 'string' && !!entry.note.trim(), 'Explain the evidence basis or uncertainty.');
             const sources = Array.isArray(entry?.sources) ? entry.sources : [];
-            check(`${prefix}.sources`, Array.isArray(entry?.sources) && (sources.length > 0 || entry?.status === 'unknown'), 'Known or inferred claims require a source excerpt.');
+            if (entry?.sources != null && !Array.isArray(entry.sources)) check(`${prefix}.sources`, false, 'Sources must be an array when supplied.');
+            else if (!sources.length && entry?.status !== 'unknown') warning(`${prefix}.sources`, 'Known, inferred, or estimated claim has no source excerpt; nonblocking review flag.');
             sources.forEach((source, sourceIndex) => {
                 const sourcePrefix = `${prefix}.source.${sourceIndex + 1}`;
                 const shape = sourceNames.has(source?.source) && typeof source?.quote === 'string' && !!source.quote.trim();
