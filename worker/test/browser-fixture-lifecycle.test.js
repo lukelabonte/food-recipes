@@ -140,7 +140,7 @@ function fixture(pauseAt) {
         getElementById: () => ({ textContent: '2 recipes' }),
         querySelectorAll(selector) {
             const lines = window.recipePipelineArtifacts.recipes.flatMap(recipe => recipe.expectedIndex.ingredients)
-                .map(line => line.replace('1-2 packages', '1–2 pkg').replace('4-6 cans', '4–6 cans'));
+                .map(line => line.replace('1-2 packages', '1–2 pkgs').replace('4-6 cans', '4–6 cans'));
             if (selector === '.shopping-item') return shoppingReady ? [{}] : [];
             if (selector === '.shopping-item-text') return lines.map(textContent => ({ textContent }));
             if (selector === '.shopping-item-sources') return lines;

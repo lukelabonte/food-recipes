@@ -426,7 +426,7 @@
                 equal(indexFetches, 1, 'Shopping must use one synthetic index, never the real recipes.json');
                 equal(shoppingPage.getElementById('shopping-recipe-count').textContent, '2 recipes', 'Only fixture recipes selected');
                 const shoppingLines = Array.from(shoppingPage.querySelectorAll('.shopping-item-text'), item => item.textContent);
-                const expectedShopping = ['1–2 pkg bratwurst', '4–6 cans beer', '8 buns',
+                const expectedShopping = ['1–2 pkgs bratwurst', '4–6 cans beer', '8 buns',
                     'Sauerkraut (optional), for serving', 'Mustard (optional), for serving',
                     '2 cups broth', '2 (10-12 ounce) packages noodles', 'Salt to taste', ...unsupported];
                 equal(shoppingLines.slice().sort(), expectedShopping.slice().sort(), 'Actual shopping display retains all expected ingredient lines');
