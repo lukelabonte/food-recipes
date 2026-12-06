@@ -53,6 +53,7 @@ food-recipes/
 - **Shared CSS in `assets/style.css`.** Recipe pages link to `../assets/style.css`.
 - **`docs/claude-web-instructions.md` is the Claude Web prompt.** When changes affect how recipes are generated (HTML structure, class names, conventions), update this file too. It's designed to be copy-pasted into the Claude Web "Recipe Converter" project.
 - **`worker/src/template.js` is the upload pipeline's HTML template.** When recipe structure changes, update both this and `docs/claude-web-instructions.md` — they must produce identical HTML.
+- **Point docs at the code that sets a model, not the model's name.** In this file and the READMEs, write "model set in `worker/src/extract.js`" rather than a version, so the docs stay accurate when the model changes.
 
 ## Recipe HTML Template
 
@@ -232,8 +233,8 @@ Every recipe has a hero photo on its recipe page and a thumbnail on index cards.
 - **Recipe page:** `<img class="recipe-hero" width="800" height="600">` inside `.header-card`, between `<h1>` and `.subtitle`. Include `width`/`height` to prevent CLS. Always present on all recipes.
 - **Index page:** `scripts/generate_index.py` adds `<img class="recipe-card-photo">` inside each card when `hasPhoto` is true in `recipes.json`. Photo appears as a small thumbnail on the left side of the card.
 - **OG thumbnails:** `scripts/generate_thumbnails.py` uses a split layout (photo left, text right) when available
-- **Generation:** `scripts/generate_photos.py` auto-discovers recipes and generates photos via Cloudflare Workers AI (Flux 2 Klein 4B). Uses the trimmed visual description from `prompt.txt` once with fixed photography style, without adding the title/subtitle again; missing or blank prompts retain the title/subtitle-derived fallback. Runs during deploy via `CLOUDFLARE_API_TOKEN` secret. Only processes recipes missing `photo.webp` (use `--force` to regenerate).
-- **Reference opt-in:** Ordinary `source-*` files are never automatically selected or uploaded. Only a separately human-reviewed `reference.png` opts into binary image conditioning. Follow `docs/claude-web-instructions.md` (reference.png) for the finished-food crop/privacy review and PNG limits. The generator validates and strips metadata before upload; invalid opt-ins fail without an AI request or text-only fallback. Reference requests use the same prompt/style and Klein 4B endpoint with 1024x1024 and seed 2718. Text-only defaults, existing-photo skipping, and no-request/no-token dry-run stay unchanged. Seeds don't guarantee identical pixels; the one-input-tile estimate isn't verified billing or a guaranteed invoice cost. Adding a crop doesn't authorize generation or photo replacement.
+- **Generation:** `scripts/generate_photos.py` auto-discovers recipes and generates photos via Cloudflare Workers AI, using the model in its `MODEL` constant. Uses the trimmed visual description from `prompt.txt` once with fixed photography style, without adding the title/subtitle again; missing or blank prompts retain the title/subtitle-derived fallback. Runs during deploy via `CLOUDFLARE_API_TOKEN` secret. Only processes recipes missing `photo.webp` (use `--force` to regenerate).
+- **Reference opt-in:** Ordinary `source-*` files are never automatically selected or uploaded. Only a separately human-reviewed `reference.png` opts into binary image conditioning. Follow `docs/claude-web-instructions.md` (reference.png) for the finished-food crop/privacy review and PNG limits. The generator validates and strips metadata before upload; invalid opt-ins fail without an AI request or text-only fallback. Reference requests use the same prompt/style and model endpoint with 1024x1024 and seed 2718. Text-only defaults, existing-photo skipping, and no-request/no-token dry-run stay unchanged. Seeds don't guarantee identical pixels; the one-input-tile estimate isn't verified billing or a guaranteed invoice cost. Adding a crop doesn't authorize generation or photo replacement.
 - **Format:** WebP only, 800x600px (4:3), ~35-90KB
 - **Print:** Hero photo and index card thumbnails hidden
 
@@ -252,7 +253,7 @@ Trusted contributors can submit recipes via `upload.html`. A Cloudflare Worker p
 
 - **Upload button:** `assets/search.js` injects a circle button (`.upload-toggle`) in the top-left of the index header card, linking to `upload.html`.
 - **Auth:** Per-person passphrases stored in Cloudflare KV. Passphrase = identity (maps to display name).
-- **Pipeline:** Form submit → Worker authenticates → Sonnet 4.6 extracts structured JSON → `worker/src/template.js` renders HTML → Worker creates GitHub PR
+- **Pipeline:** Form submit → Worker authenticates → Claude extracts structured JSON (model set in `worker/src/extract.js`) → `worker/src/template.js` renders HTML → Worker creates GitHub PR
 - **Admin:** REST endpoints on the Worker for managing users and access requests (protected by admin secret)
 - **Form fields:** passphrase, recipe text, optional URL, optional image, optional notes, optional "recipe from" override
 - **Image optimization:** `assets/image-optimizer.js` prepares oversized static images only when the contributor clicks Optimize image. Extraction and `source-1.*` use the optimized copy; the original stays on the contributor's device. Keep the server-side size check and the separate `reference.png` review policy. See `worker/README.md` for limits and browser validation.

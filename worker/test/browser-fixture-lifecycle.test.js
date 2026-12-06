@@ -124,7 +124,6 @@ function fixture(pauseAt) {
             querySelector(selector) {
                 if (selector.startsWith('[aria-label=')) return { click() { servings += selector.includes('Increase') ? 1 : -1; } };
                 if (selector === '.stepper-value') return { textContent: String(servings) };
-                if (selector === '#tips') return { textContent: 'not mechanically scalable' };
                 if (selector === '#steps ol li:last-child') return { textContent: hostile };
                 if (selector === '.source-link') return { textContent: `Adapted from ${hostile}` };
                 if (selector === '#steps script') return null;
@@ -141,7 +140,7 @@ function fixture(pauseAt) {
         getElementById: () => ({ textContent: '2 recipes' }),
         querySelectorAll(selector) {
             const lines = window.recipePipelineArtifacts.recipes.flatMap(recipe => recipe.expectedIndex.ingredients)
-                .map(line => line.replace('1-2 packages', '1–2 pkg').replace('4-6 cans', '4–6 cans'));
+                .map(line => line.replace('1-2 packages', '1–2 pkgs').replace('4-6 cans', '4–6 cans'));
             if (selector === '.shopping-item') return shoppingReady ? [{}] : [];
             if (selector === '.shopping-item-text') return lines.map(textContent => ({ textContent }));
             if (selector === '.shopping-item-sources') return lines;
@@ -204,7 +203,7 @@ function fixture(pauseAt) {
         for (const [route, body] of [
             ['git/blobs', { content: '<head></head>&lt;script&gt;' }],
             ['git/trees', { tree: [{ path: url }] }],
-            ['pulls', { base: 'main', head: 'upload/fixture', body: '## Review before merging\nSource evidence is missing' }]
+            ['pulls', { base: 'main', head: 'upload/fixture', body: '## Review before merging\nSource evidence is missing\n- Review source data: Some ingredient amounts are unspecified or not mechanically scalable.' }]
         ]) await window.fetch(prefix + route, { method: 'POST', body: JSON.stringify(body) });
         await environment.KV.put(`upload:${submissionCount}`, '{"status":"complete"}');
         return Response.json({});

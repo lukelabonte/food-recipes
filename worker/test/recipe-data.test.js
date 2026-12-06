@@ -156,7 +156,7 @@ for (const text of unsupportedRanges) {
     test(`flags an unsupported leading range without rewriting it: ${text}`, async (context) => {
         const recipe = await extract(context, { ...validRecipe, ingredients: [{ text, grams: null }] });
         assert.equal(recipe.ingredients[0].text, text);
-        assert.match(JSON.stringify(recipe.tips), /not mechanically scalable/);
+        assert.match(JSON.stringify(recipe.reviewNotes), /not mechanically scalable/);
         assert.deepEqual(await extract(context, recipe), recipe);
     });
 
@@ -184,20 +184,23 @@ test('a quantity next to a package-size parenthesis does not get a missing-amoun
     assert.deepEqual(scaling.texts(), ['2(12-ounce) can beer']);
 });
 
-test('flags missing amounts and a clear weight arithmetic mismatch without inventing corrections', async (context) => {
+test('flags missing amounts and a clear weight arithmetic mismatch for review only, without inventing corrections', async (context) => {
     const recipe = { ...validRecipe, ingredients: [{ text: 'Mustard (optional)', grams: null }],
         weight: { ...validRecipe.weight, cooked: '~800 g', perServing: '~20 g' } };
     const result = await extract(context, recipe);
     assert.deepEqual(result.ingredients, recipe.ingredients);
     assert.deepEqual(result.nutrition, recipe.nutrition);
     assert.deepEqual(result.weight, recipe.weight);
-    assert.match(JSON.stringify(result.tips), /amount.*unspecified/i);
-    assert.match(JSON.stringify(result.tips), /cooked.*per.serving/i);
+    assert.match(JSON.stringify(result.reviewNotes), /amount.*unspecified/i);
+    assert.match(JSON.stringify(result.reviewNotes), /cooked.*per.serving/i);
+    assert.deepEqual(result.tips, []);
+    const html = renderRecipeHTML(result, { slug: 'test', contributor: 'Test' });
+    assert.doesNotMatch(html, /Review source data|unspecified|tips-card|href="#tips"/);
     assert.deepEqual(await extract(context, result), result);
 });
 
-test('retains an ambiguous source yield in Tips without changing a documented scaling basis', async (context) => {
-    const recipe = { ...validRecipe, tips: [{ title: 'Yield', text: 'Source serves 8–10; 8 is the scaling basis, not an exact yield.' }],
+test('retains an ambiguous source yield as a review note without changing a documented scaling basis', async (context) => {
+    const recipe = { ...validRecipe, reviewNotes: [{ title: 'Yield', text: 'Source serves 8–10; 8 is the scaling basis, not an exact yield.' }],
         weight: { ...validRecipe.weight, cooked: '~480–520 g', perServing: '~60–65 g' } };
     assert.deepEqual(await extract(context, recipe), recipe);
 });
@@ -212,6 +215,7 @@ for (const [name, recipe] of [
     ['reversed range', { ...validRecipe, ingredients: [{ text: '6 to 4 cans beer', grams: null }] }],
     ['bad substitution', { ...validRecipe, ingredients: [{ text: '1 cup broth', substitutions: [null] }] }],
     ['empty steps', { ...validRecipe, steps: [] }],
+    ['bad review note', { ...validRecipe, reviewNotes: [{ title: 'Missing text' }] }],
     ['invalid servings', { ...validRecipe, servings: '8 to 10' }],
     ['unknown servings', { ...validRecipe, servings: null }],
     ['unsafe category', { ...validRecipe, category: '../assets' }],

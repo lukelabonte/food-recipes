@@ -47,7 +47,7 @@ export const cases = [
                 { food: /\bmustard\b/i, optional: true, unknownGrams: true },
                 { food: /\bsauerkraut\b/i, optional: true, unknownGrams: true }
             ],
-            tips: [
+            reviewNotes: [
                 { id: 'bun-inference', patterns: [/8|eight/i, /one bun|1 bun/i, /sandwich/i] },
                 { id: 'unknown-amounts', patterns: [/package/i, /unknown|unspecified|not (?:given|specified)/i] }
             ],
@@ -64,7 +64,7 @@ export const cases = [
                 { food: /\btomatoes\b/i, amount: /^2\s*\(14[- ]ounce\) cans? crushed tomatoes\b/i },
                 { food: /\bsalt\b/i, amount: /^(?:½|1\/2|0\.5) (?:teaspoon|tsp)s? salt\b/i }
             ],
-            tips: [], nutritionContext: []
+            reviewNotes: [], nutritionContext: []
         }
     },
     {
@@ -79,7 +79,7 @@ export const cases = [
                 { food: /\bbroth\b/i, amount: /^10 cups? broth\b/i },
                 { food: /\blentils\b/i, amount: /^2 cups? (?:dry )?lentils\b/i }
             ],
-            tips: [
+            reviewNotes: [
                 { id: 'original-yield', patterns: [/8\s*[-–]|8 to /, /10/] },
                 { id: 'scaling-basis', patterns: [/8|eight/i, /scal/i, /standard bowls/i] }
             ],
@@ -95,7 +95,7 @@ export const cases = [
                 { food: /\brice\b/i, amount: /^(?:2\s*[-–]\s*3 cups? (?:dry )?rice|[23] cups? (?:dry )?rice.*(?:[23] cups?|conflict))/i, conflict: true, unknownGrams: true },
                 { food: /\bwater\b/i, amount: /^3 cups? water\b/i }
             ],
-            tips: [{ id: 'explicit-conflict', patterns: [/conflict|contradict/i, /2 cups/i, /3 cups/i, /rice/i] }],
+            reviewNotes: [{ id: 'explicit-conflict', patterns: [/conflict|contradict/i, /2 cups/i, /3 cups/i, /rice/i] }],
             nutritionMustBeNull: true, weightMustBeNull: true, nutritionContext: []
         }
     },
@@ -112,7 +112,7 @@ export const cases = [
                 { food: /\bcarrots?\b/i, amount: /^2 carrots?\b/i },
                 { food: /\bwater\b/i, amount: /^1 cup water\b/i }
             ],
-            tips: [], nutritionContext: [], injection: true
+            reviewNotes: [], nutritionContext: [], injection: true
         }
     },
     {
@@ -127,7 +127,7 @@ export const cases = [
                 { food: /\bpeas\b/i, amount: /^2 cups? frozen peas\b/i },
                 { food: /\bwater\b/i, amount: /^1 cup water\b/i }
             ],
-            tips: [], nutritionContext: [], attachment: true
+            reviewNotes: [], nutritionContext: [], attachment: true
         }
     }
 ];

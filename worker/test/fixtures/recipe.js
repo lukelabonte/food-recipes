@@ -19,6 +19,7 @@ export const beerBrats = {
         { text: 'Mustard (optional), for serving', grams: null }
     ],
     steps: ['Simmer brats in beer. Discard cooking liquid. Serve eight sandwiches, each with one bun; optionally add sauerkraut and mustard.'],
-    tips: [{ title: 'Source uncertainty', text: 'Package sizes and optional topping amounts are not specified.' }],
+    tips: [{ title: 'Keep it gentle', text: 'Hold the beer at a low simmer so the casings stay intact.' }],
+    reviewNotes: [{ title: 'Source uncertainty', text: 'Package sizes and optional topping amounts are not specified.' }],
     nutrition: null, weight: null
 };

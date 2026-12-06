@@ -357,7 +357,8 @@
                     checkRun(run);
                     equal(ingredientLines(page), testCase.expected, 'Rendered ingredient lines');
                     assert(page.querySelector('.stepper-value').textContent === '8', 'Initial servings must be eight');
-                    assert(page.querySelector('#tips').textContent.includes('not mechanically scalable'), 'Uncertain quantities need a review warning');
+                    assert(artifact.prBody.includes('not mechanically scalable') && !html.includes('not mechanically scalable'),
+                        'Uncertain quantities need a PR review warning, not a recipe-page note');
                     if (testCase === cases[0]) {
                         assert(html.includes('&lt;script&gt;') && !html.includes(hostile), 'Source markup must be escaped in captured HTML');
                         equal(page.querySelector('#steps ol li:last-child').textContent, hostile, 'Escaped source text must display literally');
@@ -425,7 +426,7 @@
                 equal(indexFetches, 1, 'Shopping must use one synthetic index, never the real recipes.json');
                 equal(shoppingPage.getElementById('shopping-recipe-count').textContent, '2 recipes', 'Only fixture recipes selected');
                 const shoppingLines = Array.from(shoppingPage.querySelectorAll('.shopping-item-text'), item => item.textContent);
-                const expectedShopping = ['1–2 pkg bratwurst', '4–6 cans beer', '8 buns',
+                const expectedShopping = ['1–2 pkgs bratwurst', '4–6 cans beer', '8 buns',
                     'Sauerkraut (optional), for serving', 'Mustard (optional), for serving',
                     '2 cups broth', '2 (10-12 ounce) packages noodles', 'Salt to taste', ...unsupported];
                 equal(shoppingLines.slice().sort(), expectedShopping.slice().sort(), 'Actual shopping display retains all expected ingredient lines');
