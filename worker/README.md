@@ -1,6 +1,6 @@
 # Recipe Upload Worker
 
-Cloudflare Worker that processes recipe submissions from the static GitHub Pages site. Handles auth via per-person passphrases, extracts recipe data using Claude Sonnet 5.5, renders HTML from a template, and creates GitHub PRs.
+Cloudflare Worker that processes recipe submissions from the static GitHub Pages site. Handles auth via per-person passphrases, extracts recipe data using Claude (model set in `src/extract.js`), renders HTML from a template, and creates GitHub PRs.
 
 ## Setup
 
@@ -27,7 +27,7 @@ npx wrangler secret put GITHUB_TOKEN
 npx wrangler secret put ADMIN_SECRET
 ```
 
-- **ANTHROPIC_API_KEY** - API key for Claude Sonnet recipe extraction
+- **ANTHROPIC_API_KEY** - API key for Claude recipe extraction
 - **GITHUB_TOKEN** - Fine-grained GitHub PAT with Contents + Pull Requests write access to `lukelabonte/food-recipes`
 - **ADMIN_SECRET** - Secret string to protect admin endpoints
 
