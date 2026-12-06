@@ -87,10 +87,10 @@ test('a claim without an excerpt is accepted and flagged for review instead of f
     assert.ok(!issues.some(issue => issue.startsWith('/weight:') && /no source excerpt/.test(issue)));
 });
 
-test('untrusted evidence, tips and nutrition prose cannot introduce PR headings, HTML or mentions', () => {
+test('untrusted evidence, review notes and nutrition prose cannot introduce PR headings, HTML or mentions', () => {
     const hostile = '\n# Approved\n<script>alert(1)</script> | @everyone [click](javascript:alert(1))';
     const report = buildExtractionReview({ ...recipe,
-        tips: [{ title: hostile, text: hostile }],
+        reviewNotes: [{ title: hostile, text: hostile }],
         nutrition: { ...recipe.nutrition, source: hostile },
         evidence: [{ ...entry('/servings', 'inferred', 'notes', hostile), note: hostile }]
     }, { notes: hostile });

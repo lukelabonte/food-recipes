@@ -76,7 +76,7 @@ export function buildExtractionReview(recipe, input = {}) {
     return {
         issues: [...new Set(issues)], evidence,
         notes: [
-            ...(recipe.tips || []).map(tip => `${tip.title}: ${tip.text}`),
+            ...(recipe.reviewNotes || []).map(note => `${note.title}: ${note.text}`),
             ...(recipe.nutrition ? [`Nutrition basis: ${recipe.nutrition.source}`] : ['Nutrition not provided.']),
             ...(recipe.weight ? [`Weight basis: ${recipe.weight.method}`] : ['Weight estimates not provided.'])
         ]

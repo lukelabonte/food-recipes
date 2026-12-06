@@ -267,7 +267,7 @@ test('preserves declared schema keys and the photoPrompt string field', async (c
     const schema = JSON.parse(instructions.split('Schema:\n')[1].split('\n\nRules:')[0]);
     assert.deepEqual(Object.keys(schema), [
         'title', 'subtitle', 'category', 'prepTime', 'cookTime', 'totalTime', 'servings',
-        'method', 'ingredients', 'steps', 'tips', 'nutrition', 'weight', 'sourceUrl',
+        'method', 'ingredients', 'steps', 'tips', 'reviewNotes', 'nutrition', 'weight', 'sourceUrl',
         'sourceName', 'photoPrompt', 'evidence'
     ]);
     assert.ok(schema.photoPrompt.startsWith('string — '));

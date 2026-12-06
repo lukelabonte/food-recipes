@@ -82,7 +82,7 @@ function checkUnit(value, unit, field) {
 
 export function validateRecipeData(recipe) {
     object(recipe, ['title', 'subtitle', 'category', 'prepTime', 'cookTime', 'totalTime',
-        'servings', 'method', 'ingredients', 'steps', 'tips', 'nutrition', 'weight',
+        'servings', 'method', 'ingredients', 'steps', 'tips', 'reviewNotes', 'nutrition', 'weight',
         'sourceUrl', 'sourceName', 'photoPrompt', 'evidence'], 'recipe');
     for (const field of ['title', 'subtitle', 'category', 'prepTime', 'cookTime', 'totalTime', 'method']) {
         string(recipe[field], field);
@@ -119,12 +119,14 @@ export function validateRecipeData(recipe) {
     });
     array(recipe.steps, 'steps', true);
     recipe.steps.forEach(step => string(step, 'step'));
-    if (recipe.tips !== undefined) {
-        array(recipe.tips, 'tips');
-        recipe.tips.forEach(tip => {
-            object(tip, ['title', 'text'], 'tip');
-            string(tip.title, 'tip.title');
-            string(tip.text, 'tip.text');
+    // Tips render on the recipe page; review notes appear only in the upload PR.
+    for (const field of ['tips', 'reviewNotes']) {
+        if (recipe[field] === undefined) continue;
+        array(recipe[field], field);
+        recipe[field].forEach(note => {
+            object(note, ['title', 'text'], field);
+            string(note.title, `${field}.title`);
+            string(note.text, `${field}.text`);
         });
     }
     if (recipe.nutrition != null) {
@@ -148,10 +150,10 @@ export function validateRecipeData(recipe) {
     }
 
     validateEvidence(recipe);
-    const tips = [...(recipe.tips || [])];
+    const reviewNotes = [...(recipe.reviewNotes || [])];
     function review(text) {
-        if (!tips.some(tip => tip.title === 'Review source data' && tip.text === text)) {
-            tips.push({ title: 'Review source data', text });
+        if (!reviewNotes.some(note => note.title === 'Review source data' && note.text === text)) {
+            reviewNotes.push({ title: 'Review source data', text });
         }
     }
     if (ingredients.some(ingredient => UNNORMALIZED_RANGE.test(ingredient.text) ||
@@ -168,5 +170,5 @@ export function validateRecipeData(recipe) {
             review('Cooked batch weight and per-serving weight × servings differ substantially. Confirm the serving basis and whether buns, optional toppings, or discarded cooking liquid are included; estimates have not been corrected.');
         }
     }
-    return { ...recipe, ingredients, ...(tips.length ? { tips } : {}) };
+    return { ...recipe, ingredients, ...(reviewNotes.length ? { reviewNotes } : {}) };
 }
