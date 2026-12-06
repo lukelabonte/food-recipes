@@ -53,6 +53,7 @@ food-recipes/
 - **Shared CSS in `assets/style.css`.** Recipe pages link to `../assets/style.css`.
 - **`docs/claude-web-instructions.md` is the Claude Web prompt.** When changes affect how recipes are generated (HTML structure, class names, conventions), update this file too. It's designed to be copy-pasted into the Claude Web "Recipe Converter" project.
 - **`worker/src/template.js` is the upload pipeline's HTML template.** When recipe structure changes, update both this and `docs/claude-web-instructions.md` — they must produce identical HTML.
+- **Point docs at the code that sets a model, not the model's name.** In this file and the READMEs, write "model set in `worker/src/extract.js`" rather than a version, so the docs stay accurate when the model changes.
 
 ## Recipe HTML Template
 
