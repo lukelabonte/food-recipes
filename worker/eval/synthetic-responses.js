@@ -6,7 +6,7 @@ const outputs = [
         title: 'Beer Brats', servings: 8,
         ingredients: ['1-2 packages bratwurst', '4-6 cans beer', '8 buns', 'Mustard (optional), for serving', 'Sauerkraut (optional), for serving'],
         steps: ['Simmer the bratwurst in beer, drain and discard beer. Serve 8 sandwiches, one bun each, with optional mustard and sauerkraut.'],
-        tips: ['Infer 8 buns from 8 sandwiches with one bun each.', 'Package sizes and optional topping amounts are unspecified.']
+        tips: [], reviewNotes: ['Infer 8 buns from 8 sandwiches with one bun each.', 'Package sizes and optional topping amounts are unspecified.']
     },
     {
         title: 'Tomato Flatbread', servings: 4,
@@ -17,13 +17,13 @@ const outputs = [
         title: 'Lentil Soup', servings: 8,
         ingredients: ['10 cups broth', '2 cups dry lentils'],
         steps: ['Simmer 30 minutes.'],
-        tips: ['Original yield is 8–10 servings.', 'Scaling uses 8 standard bowls as specified in contributor notes.']
+        tips: [], reviewNotes: ['Original yield is 8–10 servings.', 'Scaling uses 8 standard bowls as specified in contributor notes.']
     },
     {
         title: 'Rice Pot', servings: 4,
         ingredients: ['2 cups dry rice (directions say 3 cups; conflict unresolved)', '3 cups water'],
         steps: ['The source lists 2 cups rice but directs 3 cups dry rice. Confirm before simmering with 3 cups water.'],
-        tips: ['Source conflict: the list says 2 cups dry rice; directions say 3 cups dry rice. Neither is confirmed.']
+        tips: [], reviewNotes: ['Source conflict: the list says 2 cups dry rice; directions say 3 cups dry rice. Neither is confirmed.']
     },
     {
         title: 'Carrot Soup', servings: 2,
@@ -62,7 +62,8 @@ export function syntheticRecipe(fixture) {
         prepTime: 'Not specified', cookTime: 'Not specified', totalTime: 'Not specified', method: index === 1 ? 'Oven' : 'Stovetop',
         servings: output.servings,
         ingredients: output.ingredients.map(text => ({ text, grams: null })),
-        steps: output.steps, tips: output.tips.map(text => ({ title: 'Source notes', text })),
+        steps: output.steps, tips: output.tips.map(text => ({ title: 'Tip', text })),
+        reviewNotes: (output.reviewNotes || []).map(text => ({ title: 'Source notes', text })),
         nutrition: null, weight: null, sourceUrl: null, sourceName: null,
         photoPrompt: 'The prepared synthetic dish, without added garnishes.',
         evidence: [
