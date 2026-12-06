@@ -141,6 +141,9 @@ test('valid uncertain data reaches only mocked GitHub with normalized, escaped H
     assert.match(review, /Mustard amount unspecified/);
     assert.match(review, /Review source data: Some ingredient amounts are unspecified/);
     assert.match(review, /optional topping amounts are not specified/);
+    const notesHeading = review.indexOf('### Extraction notes');
+    assert.ok(review.indexOf('Review source data') < notesHeading);
+    assert.ok(review.indexOf('optional topping amounts are not specified') > notesHeading);
     assert.match(review, /\/weight: estimated with no source excerpt\./);
     assert.match(review, /Source evidence is missing/);
     assert.match(review, /One bun for each of the eight sandwiches/);

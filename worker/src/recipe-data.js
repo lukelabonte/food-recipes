@@ -1,6 +1,6 @@
 /** Deterministic upload boundary; this does not interpret arbitrary recipe prose. */
 import { slugify } from './github.js';
-import { validateEvidence } from './recipe-evidence.js';
+import { SOURCE_DATA_REVIEW, validateEvidence } from './recipe-evidence.js';
 
 const CATEGORIES = new Set([
     'appetizers', 'beverages', 'breakfast', 'desserts', 'main-dishes', 'salads',
@@ -152,8 +152,8 @@ export function validateRecipeData(recipe) {
     validateEvidence(recipe);
     const reviewNotes = [...(recipe.reviewNotes || [])];
     function review(text) {
-        if (!reviewNotes.some(note => note.title === 'Review source data' && note.text === text)) {
-            reviewNotes.push({ title: 'Review source data', text });
+        if (!reviewNotes.some(note => note.title === SOURCE_DATA_REVIEW && note.text === text)) {
+            reviewNotes.push({ title: SOURCE_DATA_REVIEW, text });
         }
     }
     if (ingredients.some(ingredient => UNNORMALIZED_RANGE.test(ingredient.text) ||

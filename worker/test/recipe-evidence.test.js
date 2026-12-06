@@ -87,6 +87,18 @@ test('a claim without an excerpt is accepted and flagged for review instead of f
     assert.ok(!issues.some(issue => issue.startsWith('/weight:') && /no source excerpt/.test(issue)));
 });
 
+test('Worker source-data checks are review flags, while model review notes stay in the notes list', () => {
+    const fields = ['/servings', '/ingredients/0/text', '/ingredients/0/grams', '/nutrition', '/weight'];
+    const report = buildExtractionReview({ ...recipe, evidence: fields.map(field => entry(field)), reviewNotes: [
+        { title: 'Review source data', text: 'Confirm quantities before shopping.' },
+        { title: 'Source notes', text: 'Yield inferred from the bowl count.' }
+    ] }, input);
+    assert.deepEqual(report.issues, ['Review source data: Confirm quantities before shopping.']);
+    assert.ok(report.notes.includes('Source notes: Yield inferred from the bowl count.'));
+    assert.ok(!report.notes.some(note => note.startsWith('Review source data')));
+    assert.doesNotMatch(renderReviewMarkdown(report), /No mechanical review flags/);
+});
+
 test('untrusted evidence, review notes and nutrition prose cannot introduce PR headings, HTML or mentions', () => {
     const hostile = '\n# Approved\n<script>alert(1)</script> | @everyone [click](javascript:alert(1))';
     const report = buildExtractionReview({ ...recipe,

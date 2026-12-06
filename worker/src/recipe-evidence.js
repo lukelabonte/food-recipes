@@ -1,6 +1,8 @@
 /** Evidence is model-reported. A literal quote match is not semantic verification. */
 const STATUSES = new Set(['stated', 'inferred', 'estimated', 'unknown']);
 const SOURCES = new Set(['text', 'urlContent', 'notes', 'attachment']);
+/** Title of the review notes the Worker adds itself; the PR lists them as review flags. */
+export const SOURCE_DATA_REVIEW = 'Review source data';
 
 function fieldsFor(recipe) {
     return new Map([
@@ -49,7 +51,9 @@ export function validateEvidence(recipe) {
 export function buildExtractionReview(recipe, input = {}) {
     const fields = fieldsFor(recipe);
     const supplied = new Map((recipe.evidence || []).map(entry => [entry.field, entry]));
-    const issues = [];
+    const reviewNotes = recipe.reviewNotes || [];
+    const isSourceDataReview = note => note.title === SOURCE_DATA_REVIEW;
+    const issues = reviewNotes.filter(isSourceDataReview).map(note => `${note.title}: ${note.text}`);
     const missing = [...fields.keys()].filter(field => !supplied.has(field));
     if (missing.length) issues.push(`Source evidence is missing for: ${missing.join(', ')}.`);
     const evidence = [...fields].map(([field, value]) => {
@@ -76,7 +80,7 @@ export function buildExtractionReview(recipe, input = {}) {
     return {
         issues: [...new Set(issues)], evidence,
         notes: [
-            ...(recipe.reviewNotes || []).map(note => `${note.title}: ${note.text}`),
+            ...reviewNotes.filter(note => !isSourceDataReview(note)).map(note => `${note.title}: ${note.text}`),
             ...(recipe.nutrition ? [`Nutrition basis: ${recipe.nutrition.source}`] : ['Nutrition not provided.']),
             ...(recipe.weight ? [`Weight basis: ${recipe.weight.method}`] : ['Weight estimates not provided.'])
         ]
