@@ -124,7 +124,6 @@ function fixture(pauseAt) {
             querySelector(selector) {
                 if (selector.startsWith('[aria-label=')) return { click() { servings += selector.includes('Increase') ? 1 : -1; } };
                 if (selector === '.stepper-value') return { textContent: String(servings) };
-                if (selector === '#tips') return { textContent: 'not mechanically scalable' };
                 if (selector === '#steps ol li:last-child') return { textContent: hostile };
                 if (selector === '.source-link') return { textContent: `Adapted from ${hostile}` };
                 if (selector === '#steps script') return null;
@@ -204,7 +203,7 @@ function fixture(pauseAt) {
         for (const [route, body] of [
             ['git/blobs', { content: '<head></head>&lt;script&gt;' }],
             ['git/trees', { tree: [{ path: url }] }],
-            ['pulls', { base: 'main', head: 'upload/fixture', body: '## Review before merging\nSource evidence is missing' }]
+            ['pulls', { base: 'main', head: 'upload/fixture', body: '## Review before merging\nSource evidence is missing\n- Review source data: Some ingredient amounts are unspecified or not mechanically scalable.' }]
         ]) await window.fetch(prefix + route, { method: 'POST', body: JSON.stringify(body) });
         await environment.KV.put(`upload:${submissionCount}`, '{"status":"complete"}');
         return Response.json({});
