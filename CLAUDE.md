@@ -252,7 +252,7 @@ Trusted contributors can submit recipes via `upload.html`. A Cloudflare Worker p
 
 - **Upload button:** `assets/search.js` injects a circle button (`.upload-toggle`) in the top-left of the index header card, linking to `upload.html`.
 - **Auth:** Per-person passphrases stored in Cloudflare KV. Passphrase = identity (maps to display name).
-- **Pipeline:** Form submit → Worker authenticates → Claude Sonnet 5.5 extracts structured JSON → `worker/src/template.js` renders HTML → Worker creates GitHub PR
+- **Pipeline:** Form submit → Worker authenticates → Claude extracts structured JSON (model set in `worker/src/extract.js`) → `worker/src/template.js` renders HTML → Worker creates GitHub PR
 - **Admin:** REST endpoints on the Worker for managing users and access requests (protected by admin secret)
 - **Form fields:** passphrase, recipe text, optional URL, optional image, optional notes, optional "recipe from" override
 - **Image optimization:** `assets/image-optimizer.js` prepares oversized static images only when the contributor clicks Optimize image. Extraction and `source-1.*` use the optimized copy; the original stays on the contributor's device. Keep the server-side size check and the separate `reference.png` review policy. See `worker/README.md` for limits and browser validation.
