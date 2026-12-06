@@ -1,6 +1,6 @@
 # Recipe Upload Worker
 
-Cloudflare Worker that processes recipe submissions from the static GitHub Pages site. Handles auth via per-person passphrases, extracts recipe data using Claude Sonnet 4.6, renders HTML from a template, and creates GitHub PRs.
+Cloudflare Worker that processes recipe submissions from the static GitHub Pages site. Handles auth via per-person passphrases, extracts recipe data using Claude Sonnet 5.5, renders HTML from a template, and creates GitHub PRs.
 
 ## Setup
 
