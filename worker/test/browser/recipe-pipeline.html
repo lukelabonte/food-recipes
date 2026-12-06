@@ -357,7 +357,8 @@
                     checkRun(run);
                     equal(ingredientLines(page), testCase.expected, 'Rendered ingredient lines');
                     assert(page.querySelector('.stepper-value').textContent === '8', 'Initial servings must be eight');
-                    assert(page.querySelector('#tips').textContent.includes('not mechanically scalable'), 'Uncertain quantities need a review warning');
+                    assert(artifact.prBody.includes('not mechanically scalable') && !html.includes('not mechanically scalable'),
+                        'Uncertain quantities need a PR review warning, not a recipe-page note');
                     if (testCase === cases[0]) {
                         assert(html.includes('&lt;script&gt;') && !html.includes(hostile), 'Source markup must be escaped in captured HTML');
                         equal(page.querySelector('#steps ol li:last-child').textContent, hostile, 'Escaped source text must display literally');
